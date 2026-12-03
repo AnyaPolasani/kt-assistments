@@ -1,0 +1,11 @@
+# Versions used for the results in this repo (Python 3.10, CPU).
+# torch: any recent 2.x works; 2.5.1 CPU was used for development.
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+pyarrow==25.0.1
+matplotlib==3.10.9
+torch==2.5.1
+pyBKT==1.5.0
+streamlit==1.65.0
+pytest==9.2.0

@@ -1,0 +1,8 @@
+ktenv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+data/raw/
+data/processed/
+*.log
