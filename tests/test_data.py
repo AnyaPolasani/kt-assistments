@@ -60,6 +60,7 @@ def test_sequences_reconstruct_students_exactly():
     assert seq["q"].shape[1] == MAX_LEN and (seq["length"] <= MAX_LEN).all()
     for uid, g in df.groupby("user_id"):
         idx = np.where(seq["user"] == uid)[0]
+        assert (seq["start"][idx] == np.arange(len(idx)) * MAX_LEN).all()
         q = np.concatenate([seq["q"][i, :seq["length"][i]] for i in idx])
         r = np.concatenate([seq["r"][i, :seq["length"][i]] for i in idx])
         # a trailing window of 1 interaction is dropped (no "next" to predict)

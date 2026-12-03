@@ -21,7 +21,7 @@ Predict whether a student answers their *next* question correctly from their ans
   problem" and stops models from just learning the platform's wrong-answer-then-easy-steps pattern.
 * Rows are ordered per student by `order_id` (standard practice for this dataset; the file has no timestamp).
 * **Student-level split** 70/15/15 with seed 42: no student appears in more than one split.
-* Students with fewer than 5 interactions are dropped; sequences are cut into windows of 100.
+* Students with fewer than 5 interactions are dropped; deep-model sequences are cut into windows of 200 answers.
 * Models are tuned on validation only; the test set is evaluated once at the end.
 
 ### Data after cleaning (seed 42, student-level split)

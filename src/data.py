@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-MAX_LEN = 100
+MAX_LEN = 200
 MIN_LEN = 5
 SEED = 42
 PAD = -1
@@ -88,21 +88,23 @@ def assert_disjoint(split):
 
 def build_sequences(df, max_len=MAX_LEN):
     """One row per window of <= max_len consecutive interactions of one student."""
-    Q, R, L, U = [], [], [], []
+    Q, R, L, U, ST = [], [], [], [], []
     for uid, g in df.groupby("user_id", sort=False):
         q, r = g["skill"].to_numpy(), g["correct"].to_numpy()
         for s in range(0, len(q), max_len):
             qq, rr = q[s:s + max_len], r[s:s + max_len]
             if len(qq) < 2:          # need at least one (history, next) pair
                 continue
-            Q.append(qq); R.append(rr); L.append(len(qq)); U.append(uid)
+            Q.append(qq); R.append(rr); L.append(len(qq)); U.append(uid); ST.append(s)
     n = len(Q)
     q_pad = np.full((n, max_len), PAD, dtype=np.int64)
     r_pad = np.full((n, max_len), PAD, dtype=np.int64)
     for i, (qq, rr) in enumerate(zip(Q, R)):
         q_pad[i, :len(qq)] = qq
         r_pad[i, :len(rr)] = rr
-    return {"q": q_pad, "r": r_pad, "length": np.array(L), "user": np.array(U)}
+    # start = index of the window's first answer in the student's full history, so the number of
+    # prior answers for prediction j of a window is start + j (used for history-length buckets).
+    return {"q": q_pad, "r": r_pad, "length": np.array(L), "user": np.array(U), "start": np.array(ST)}
 
 
 def run(raw, out, original_only=True, skill_mode="first"):
