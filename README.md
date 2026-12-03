@@ -14,9 +14,11 @@ Predict whether a student answers their *next* question correctly from their ans
   https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010
   (Feng, Heffernan & Koedinger, 2009).
 * Questions with several skills: in the corrected file these are one row with the tags joined by `_`
-  (e.g. `2_37_70`). **Only the first tag is kept** (`2`), giving 112 skills instead of 149 combinations.
-* Rows with no skill ID (18.4% of the raw file) are dropped. All other rows, including scaffolding
-  sub-questions (`original == 0`), are kept for now.
+  (e.g. `2_37_70`). **Only the first tag is kept** (`2`), giving 111 skills.
+* Rows with no skill ID (18.4% of the raw file) are dropped.
+* **Only main problems are kept** (`original == 1`). Scaffolding sub-questions (`original == 0`, 20.6% of rows)
+  are the guided steps shown after a wrong answer; dropping them keeps the task as "predict the next real
+  problem" and stops models from just learning the platform's wrong-answer-then-easy-steps pattern.
 * Rows are ordered per student by `order_id` (standard practice for this dataset; the file has no timestamp).
 * **Student-level split** 70/15/15 with seed 42: no student appears in more than one split.
 * Students with fewer than 5 interactions are dropped; sequences are cut into windows of 100.
@@ -25,12 +27,12 @@ Predict whether a student answers their *next* question correctly from their ans
 ### Data after cleaning (seed 42, student-level split)
 | split | students | interactions | % correct |
 |---|---|---|---|
-| train | 2,550 | 202,958 | 65.6 |
-| val | 547 | 40,378 | 66.4 |
-| test | 547 | 38,554 | 66.7 |
+| train | 2,539 | 183,098 | 65.9 |
+| val | 544 | 38,121 | 65.6 |
+| test | 545 | 36,934 | 65.9 |
 
 Raw file: 346,860 rows, 4,217 students. About two thirds of answers are correct, so a model that always
-predicts "correct" already gets ~67% accuracy. That is why accuracy alone is not enough here.
+predicts "correct" already gets ~66% accuracy. That is why accuracy alone is not enough here.
 
 ## Models
 Baselines: majority class, per-skill average, logistic regression, BKT. Deep models: DKT (LSTM), SAKT (attention).

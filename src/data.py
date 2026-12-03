@@ -7,6 +7,8 @@ Project decisions (also in README):
     ("2"). Use --skill-mode composite to treat each combination as its own skill.
   * We split by STUDENT (70/15/15, seed 42), never by row, so a student's
     answers can't appear in both training and evaluation data.
+  * Only MAIN problems are kept (original == 1); scaffolding sub-questions are dropped
+    (--include-scaffolding keeps them).
   * Sequences are chunked into windows of MAX_LEN interactions.
 
 Run:  python -m src.data --raw data/raw/skill_builder_data_corrected.csv
@@ -103,7 +105,7 @@ def build_sequences(df, max_len=MAX_LEN):
     return {"q": q_pad, "r": r_pad, "length": np.array(L), "user": np.array(U)}
 
 
-def run(raw, out, original_only=False, skill_mode="first"):
+def run(raw, out, original_only=True, skill_mode="first"):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     df, stats, skill_map = clean(load_raw(raw), original_only=original_only, skill_mode=skill_mode)
     split = split_users(df["user_id"].unique())
@@ -128,8 +130,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--raw", default="data/raw/skill_builder_data_corrected.csv")
     ap.add_argument("--out", default="data/processed")
-    ap.add_argument("--original-only", action="store_true",
-                    help="keep only main problems (original==1), drop scaffolding rows")
+    ap.add_argument("--include-scaffolding", action="store_true",
+                    help="also keep scaffolding sub-questions (original==0); default is main problems only")
     ap.add_argument("--skill-mode", choices=["first", "composite"], default="first")
     a = ap.parse_args()
-    print(json.dumps(run(a.raw, a.out, a.original_only, a.skill_mode), indent=2))
+    print(json.dumps(run(a.raw, a.out, not a.include_scaffolding, a.skill_mode), indent=2))
