@@ -2,8 +2,9 @@
 ASSISTments 2009-2010 corrected skill-builder data.
 
 Project decisions (also in README):
-  * A question tagged with several skills appears as several rows sharing one
-    order_id. We keep the FIRST skill tag only (so every question counts once).
+  * Questions tagged with several skills: in the corrected file they are ONE row whose
+    skill_id joins the tags with "_" (e.g. "2_37_70"). We keep the FIRST tag only
+    ("2"). Use --skill-mode composite to treat each combination as its own skill.
   * We split by STUDENT (70/15/15, seed 42), never by row, so a student's
     answers can't appear in both training and evaluation data.
   * Sequences are chunked into windows of MAX_LEN interactions.
@@ -35,7 +36,7 @@ def load_raw(path):
                        usecols=lambda c: c in KEEP_COLS, low_memory=False)
 
 
-def clean(df, original_only=False, min_len=MIN_LEN):
+def clean(df, original_only=False, min_len=MIN_LEN, skill_mode="first"):
     """Return (clean_df, stats, skill_map). Every dropped-row count is recorded."""
     stats = {"raw_rows": int(len(df))}
     df = df.dropna(subset=["user_id", "order_id", "skill_id", "correct"]).copy()
@@ -45,15 +46,19 @@ def clean(df, original_only=False, min_len=MIN_LEN):
     if original_only and "original" in df.columns:
         df = df[df["original"] == 1]
         stats["after_original_only"] = int(len(df))
-    for c in ("user_id", "order_id", "skill_id", "correct"):
+    for c in ("user_id", "order_id", "correct"):
         df[c] = df[c].astype(np.int64)
-    # Option A: one row per question = first skill tag.
+    sid = df["skill_id"].astype("string").str.replace(r"\.0$", "", regex=True)
+    stats["rows_with_composite_skill"] = int(sid.str.contains("_").sum())
+    stats["n_skill_ids_raw"] = int(sid.nunique())
+    df["skill_tag"] = sid.str.split("_").str[0] if skill_mode == "first" else sid
+    # Safety net: one row per question (a no-op on the corrected file, which has no duplicates).
     df = df.sort_values(["user_id", "order_id"], kind="mergesort")
     df = df.drop_duplicates(subset=["user_id", "order_id"], keep="first")
     stats["after_first_skill_tag"] = int(len(df))
-    codes, uniques = pd.factorize(df["skill_id"], sort=True)
+    codes, uniques = pd.factorize(df["skill_tag"], sort=True)
     df["skill"] = codes.astype(np.int64)
-    skill_map = {int(orig): int(i) for i, orig in enumerate(uniques)}
+    skill_map = {str(orig): int(i) for i, orig in enumerate(uniques)}
     n_int = df.groupby("user_id")["skill"].transform("size")
     df = df[n_int >= min_len]
     stats["after_min_len"] = int(len(df))
@@ -98,12 +103,12 @@ def build_sequences(df, max_len=MAX_LEN):
     return {"q": q_pad, "r": r_pad, "length": np.array(L), "user": np.array(U)}
 
 
-def run(raw, out, original_only=False):
+def run(raw, out, original_only=False, skill_mode="first"):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
-    df, stats, skill_map = clean(load_raw(raw), original_only=original_only)
+    df, stats, skill_map = clean(load_raw(raw), original_only=original_only, skill_mode=skill_mode)
     split = split_users(df["user_id"].unique())
     meta = {"seed": SEED, "max_len": MAX_LEN, "min_len": MIN_LEN, "fracs": FRACS,
-            "original_only": original_only, "cleaning": stats, "splits": {}}
+            "original_only": original_only, "skill_mode": skill_mode, "cleaning": stats, "splits": {}}
     for name in SPLITS:
         part = df[df["user_id"].isin(set(split[name]))]
         part.to_parquet(out / f"{name}.parquet", index=False)
@@ -125,5 +130,6 @@ if __name__ == "__main__":
     ap.add_argument("--out", default="data/processed")
     ap.add_argument("--original-only", action="store_true",
                     help="keep only main problems (original==1), drop scaffolding rows")
+    ap.add_argument("--skill-mode", choices=["first", "composite"], default="first")
     a = ap.parse_args()
-    print(json.dumps(run(a.raw, a.out, a.original_only), indent=2))
+    print(json.dumps(run(a.raw, a.out, a.original_only, a.skill_mode), indent=2))

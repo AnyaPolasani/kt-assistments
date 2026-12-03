@@ -10,7 +10,7 @@ def tiny():
     # user 2: only 3 rows -> dropped by min_len=5
     # user 3: 5 rows, listed out of order in the file -> must be sorted by order_id
     rows = [
-        (1, 10, 5, 1), (1, 11, 6, 0), (1, 12, 7, 1), (1, 12, 9, 1), (1, 13, 5, 0),
+        (1, 10, 5, 1), (1, 11, 6, 0), (1, 12, 7, 1), (1, 12, 9, 1), (1, 13, "5_375", 0),
         (1, 14, 6, 1), (1, 15, 7, 1),
         (2, 20, 5, 1), (2, 21, 5, 0), (2, 22, 5, 1),
         (3, 34, 8, 1), (3, 30, 8, 0), (3, 32, 9, 1), (3, 31, 8, 1), (3, 33, 9, 0),
@@ -29,6 +29,15 @@ def test_clean_rules():
     for _, g in df.groupby("user_id"):
         assert g.order_id.is_monotonic_increasing         # chronological per student
     assert sorted(skill_map.values()) == list(range(len(skill_map)))
+    # composite id "5_375" is reduced to its first tag "5" (same skill code as order 10)
+    assert u1.loc[u1.order_id == 13, "skill"].item() == u1.loc[u1.order_id == 10, "skill"].item()
+
+
+def test_composite_mode_keeps_combinations_separate():
+    df, _, skill_map = clean(tiny(), skill_mode="composite")
+    u1 = df[df.user_id == 1]
+    assert u1.loc[u1.order_id == 13, "skill"].item() != u1.loc[u1.order_id == 10, "skill"].item()
+    assert "5_375" in skill_map
 
 
 def test_split_is_by_student_and_complete():
