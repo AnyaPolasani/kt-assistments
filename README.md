@@ -43,7 +43,20 @@ Metrics: accuracy, F1, AUC, RMSE, confusion matrix.
 python -m venv ktenv && source ktenv/bin/activate && pip install -r requirements.txt
 # put skill_builder_data_corrected.csv in data/raw/
 python -m src.data
+python -m src.baselines   # fits on train, scores validation
+python -m src.plots
 ```
 
 ## Results
-_To be filled in as experiments finish._
+**Validation** results so far (37,493 predictions; the test set has not been scored).
+
+| model | accuracy | F1 | AUC | RMSE |
+|---|---|---|---|---|
+| Majority class | 0.658 | 0.793 | 0.500 | 0.475 |
+| Per-skill average | 0.665 | 0.791 | 0.625 | 0.463 |
+| BKT (pyBKT) | 0.709 | 0.800 | 0.713 | 0.441 |
+| Logistic regression (C=10) | 0.717 | 0.805 | 0.732 | 0.435 |
+
+Logistic regression beats BKT by 0.019 AUC (95% student-bootstrap interval 0.014 to 0.025).
+Every model is scored on all answers except the first of each 200-answer window; baselines use the
+student's full earlier history.
