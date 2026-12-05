@@ -2,14 +2,15 @@
 
 Fits on TRAIN and scores on VALIDATION only. This file never opens the test split.
 Every model is scored on the same predictions the deep models will make: every answer
-except the first one of each 200-answer window. Baselines may use the student's full
-earlier history.
+except each student's first (overlapping windows give the deep models context). Baselines may
+use the student's full earlier history.
 
 Run:  python -m src.baselines
 """
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +33,8 @@ def load(split, root="data/processed"):
 
 
 def scored_mask(df):
-    return (df["pos"].to_numpy() % MAX_LEN) != 0
+    """Every answer except a student's first is scored."""
+    return df["pos"].to_numpy() >= 1
 
 
 def majority(train, val):
@@ -116,8 +118,8 @@ def main():
     train, val = load("train"), load("val")
     n_skills = json.loads(Path("data/processed/meta.json").read_text())["cleaning"]["n_skills"]
     mask = scored_mask(val)
-    seq = np.load("data/processed/val_seq.npz")
-    assert mask.sum() == int((seq["length"] - 1).sum()), "scored set differs from deep-model windows"
+    seq = np.load("data/processed/val_win.npz")
+    assert mask.sum() == int((seq["length"] - seq["score_from"]).sum()), "scored set differs from deep-model windows"
     y = val["correct"].to_numpy()
     preds, hp = {}, {}
 
@@ -135,7 +137,12 @@ def main():
     hp["logistic_regression"] = {"C": best, "recent_window": RECENT}
     pd.DataFrame(sweep).to_csv("results/lr_c_sweep.csv", index=False)
 
-    model, params = fit_bkt(train)
+    bkt_file = Path("results/bkt_params.json")
+    if bkt_file.exists() and "--refit-bkt" not in sys.argv:
+        params = {int(k): tuple(v) for k, v in json.loads(bkt_file.read_text()).items()}
+        print("BKT: reusing fitted parameters from results/bkt_params.json (--refit-bkt to refit)")
+    else:
+        model, params = fit_bkt(train)
     preds["bkt"] = bkt_forward(val, params, train["correct"].mean())
     hp["bkt"] = {"num_fits": 5, "forgets": False, "seed": 42}
     degenerate = sum(1 for v in params.values() if v[2] > 0.5 or v[3] > 0.5)

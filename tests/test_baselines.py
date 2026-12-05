@@ -28,7 +28,7 @@ def test_bkt_is_one_step_ahead():
     assert abs(pa[0] - (0.4 * 0.9 + 0.6 * 0.2)) < 1e-12
 
 
-def test_first_answer_of_each_window_is_not_scored():
+def test_only_a_students_first_answer_is_not_scored():
     df = pd.DataFrame({"pos": np.arange(450)})
     m = scored_mask(df)
-    assert not m[[0, 200, 400]].any() and m.sum() == 447
+    assert not m[0] and m.sum() == 449

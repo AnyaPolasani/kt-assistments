@@ -1,7 +1,7 @@
 import numpy as np
 import pandas as pd
 
-from src.data import (MAX_LEN, PAD, assert_disjoint, build_sequences, clean,
+from src.data import (MAX_LEN, PAD, assert_disjoint, build_sequences, build_windows, clean,
                       split_users)
 
 
@@ -69,3 +69,23 @@ def test_sequences_reconstruct_students_exactly():
     pad = seq["q"] == PAD
     assert ((seq["r"] == PAD) == pad).all()               # padding is consistent
     assert set(np.unique(seq["r"][~pad])) <= {0, 1}
+
+
+def test_overlapping_windows_score_every_answer_once_with_context():
+    rng = np.random.default_rng(1)
+    rows = []
+    for u in range(1, 25):
+        for i in range(int(rng.integers(5, 700))):
+            rows.append((u, u * 1000 + i, int(rng.integers(0, 12)), int(rng.integers(0, 2))))
+    df, _, _ = clean(pd.DataFrame(rows, columns=["user_id", "order_id", "skill_id", "correct"]))
+    w = build_windows(df)
+    assert w["q"].shape[1] == MAX_LEN and (w["length"] <= MAX_LEN).all()
+    for uid, g in df.groupby("user_id"):
+        q, r, n = g.skill.to_numpy(), g.correct.to_numpy(), len(g)
+        scored = []
+        for i in np.where(w["user"] == uid)[0]:
+            s, L, f = w["start"][i], w["length"][i], w["score_from"][i]
+            assert (w["q"][i, :L] == q[s:s + L]).all() and (w["r"][i, :L] == r[s:s + L]).all()
+            assert f == 1 or f >= MAX_LEN // 2          # later windows only score with >= 100 answers of context
+            scored += list(range(s + f, s + L))
+        assert sorted(scored) == list(range(1, n))      # every answer but the first, exactly once

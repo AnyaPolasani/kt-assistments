@@ -21,7 +21,7 @@ Predict whether a student answers their *next* question correctly from their ans
   problem" and stops models from just learning the platform's wrong-answer-then-easy-steps pattern.
 * Rows are ordered per student by `order_id` (standard practice for this dataset; the file has no timestamp).
 * **Student-level split** 70/15/15 with seed 42: no student appears in more than one split.
-* Students with fewer than 5 interactions are dropped; deep-model sequences are cut into windows of 200 answers.
+* Students with fewer than 5 interactions are dropped; deep-model sequences are overlapping windows of 200 answers (step 100); every answer except a student's first is scored once.
 * Models are tuned on validation only; the test set is evaluated once at the end.
 
 ### Data after cleaning (seed 42, student-level split)
@@ -48,15 +48,17 @@ python -m src.plots
 ```
 
 ## Results
-**Validation** results so far (37,493 predictions; the test set has not been scored).
+**Validation** results so far (37,577 predictions; the test set has not been scored).
 
 | model | accuracy | F1 | AUC | RMSE |
 |---|---|---|---|---|
-| Majority class | 0.658 | 0.793 | 0.500 | 0.475 |
+| Majority class | 0.658 | 0.794 | 0.500 | 0.474 |
 | Per-skill average | 0.665 | 0.791 | 0.625 | 0.463 |
 | BKT (pyBKT) | 0.709 | 0.800 | 0.713 | 0.441 |
 | Logistic regression (C=10) | 0.717 | 0.805 | 0.732 | 0.435 |
 
 Logistic regression beats BKT by 0.019 AUC (95% student-bootstrap interval 0.014 to 0.025).
-Every model is scored on all answers except the first of each 200-answer window; baselines use the
-student's full earlier history.
+Every model is scored on every answer except each student's first. Baselines use the student's full
+earlier history; the deep models read overlapping windows of 200 answers (step 100), so after a
+student's first 200 answers they always have at least 100 earlier answers to read.
+BKT note: 19 of the 109 fitted skills have a guess or slip rate above 0.5, a known BKT identifiability problem.

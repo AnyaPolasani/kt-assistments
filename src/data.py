@@ -9,7 +9,7 @@ Project decisions (also in README):
     answers can't appear in both training and evaluation data.
   * Only MAIN problems are kept (original == 1); scaffolding sub-questions are dropped
     (--include-scaffolding keeps them).
-  * Sequences are chunked into windows of MAX_LEN interactions.
+  * Sequences are chunked into OVERLAPPING windows of MAX_LEN answers, step MAX_LEN/2 (see build_windows).
 
 Run:  python -m src.data --raw data/raw/skill_builder_data_corrected.csv
 """
@@ -107,6 +107,38 @@ def build_sequences(df, max_len=MAX_LEN):
     return {"q": q_pad, "r": r_pad, "length": np.array(L), "user": np.array(U), "start": np.array(ST)}
 
 
+def build_windows(df, max_len=MAX_LEN, step=None):
+    """Overlapping windows for the deep models.
+
+    Window k holds answers [k*step, k*step + max_len) of one student. Every answer except a
+    student's first is SCORED by exactly one window: window 0 scores indices 1.., later windows
+    score only their second half (index >= step), so every scored answer has at least `step`
+    earlier answers to read. Training may use all positions >= 1 of every window.
+    `start` = index of the window's first answer in the student's full history, so the number of
+    prior answers for index j of a window is start + j.
+    """
+    step = step or max_len // 2
+    Q, R, L, U, ST, SF = [], [], [], [], [], []
+    for uid, g in df.groupby("user_id", sort=False):
+        q, r = g["skill"].to_numpy(), g["correct"].to_numpy()
+        n, k = len(q), 0
+        while True:
+            s, first = k * step, (1 if k == 0 else step)
+            if n < 2 or s + first > n - 1:
+                break
+            e = min(s + max_len, n)
+            Q.append(q[s:e]); R.append(r[s:e]); L.append(e - s); U.append(uid); ST.append(s); SF.append(first)
+            k += 1
+    n_w = len(Q)
+    q_pad = np.full((n_w, max_len), PAD, dtype=np.int64)
+    r_pad = np.full((n_w, max_len), PAD, dtype=np.int64)
+    for i, (qq, rr) in enumerate(zip(Q, R)):
+        q_pad[i, :len(qq)] = qq
+        r_pad[i, :len(rr)] = rr
+    return {"q": q_pad, "r": r_pad, "length": np.array(L), "user": np.array(U),
+            "start": np.array(ST), "score_from": np.array(SF)}
+
+
 def run(raw, out, original_only=True, skill_mode="first"):
     out = Path(out); out.mkdir(parents=True, exist_ok=True)
     df, stats, skill_map = clean(load_raw(raw), original_only=original_only, skill_mode=skill_mode)
@@ -116,9 +148,9 @@ def run(raw, out, original_only=True, skill_mode="first"):
     for name in SPLITS:
         part = df[df["user_id"].isin(set(split[name]))]
         part.to_parquet(out / f"{name}.parquet", index=False)
-        seq = build_sequences(part)
+        seq = build_windows(part)
         assert seq["q"].max() < stats["n_skills"]
-        np.savez_compressed(out / f"{name}_seq.npz", **seq)
+        np.savez_compressed(out / f"{name}_win.npz", **seq)
         meta["splits"][name] = {"users": len(split[name]), "interactions": int(len(part)),
                                 "windows": int(len(seq["length"])),
                                 "pct_correct": round(float(part["correct"].mean()), 4)}
