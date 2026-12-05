@@ -7,3 +7,4 @@ data/raw/
 data/processed/
 *.log
 results/checkpoints/*_state.pt
+results/dryrun_*/
