@@ -21,7 +21,7 @@ import torch
 import torch.nn.functional as F
 
 from src.evaluate import evaluate, log_result
-from src.models import DKT
+from src.models import DKT, SAKT
 
 DATA, CK, LOGS = Path("data/processed"), Path("results/checkpoints"), Path("results/train_logs")
 
@@ -47,6 +47,8 @@ def prepare(q, r, length, S):
 def make_model(name, S, hp):
     if name == "dkt":
         return DKT(S, hidden=hp["hidden"], dropout=hp["dropout"], layers=hp["layers"])
+    if name == "sakt":
+        return SAKT(S, dim=hp["dim"], heads=hp["heads"], dropout=hp["dropout"])
     raise ValueError(name)
 
 
@@ -94,6 +96,8 @@ def main():
     ap.add_argument("--tag", default="default")
     ap.add_argument("--hidden", type=int, default=128)
     ap.add_argument("--layers", type=int, default=1)
+    ap.add_argument("--dim", type=int, default=64, help="SAKT embedding size")
+    ap.add_argument("--heads", type=int, default=4, help="SAKT attention heads")
     ap.add_argument("--dropout", type=float, default=0.2)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--bs", type=int, default=32)
@@ -103,8 +107,8 @@ def main():
     ap.add_argument("--time-budget", type=float, default=150, help="pause after this many seconds")
     ap.add_argument("--fresh", action="store_true", help="ignore any saved state")
     a = ap.parse_args()
-    hp = {"hidden": a.hidden, "layers": a.layers, "dropout": a.dropout, "lr": a.lr,
-          "batch_size": a.bs, "seed": a.seed}
+    arch = {"hidden": a.hidden, "layers": a.layers} if a.model == "dkt" else {"dim": a.dim, "heads": a.heads}
+    hp = {**arch, "dropout": a.dropout, "lr": a.lr, "batch_size": a.bs, "seed": a.seed}
     torch.manual_seed(a.seed); np.random.seed(a.seed)
     torch.set_num_threads(min(4, os.cpu_count() or 1))
     S = n_skills()

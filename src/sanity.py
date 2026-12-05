@@ -12,7 +12,7 @@ torch.manual_seed(0)
 S, tr = n_skills(), load_split("train")
 sub = {k: v[:12] for k, v in tr.items()}
 T = int(sub["length"].max())
-hp = {"hidden": 128, "dropout": 0.0, "layers": 1}
+hp = {"hidden": 128, "layers": 1, "dim": 64, "heads": 4, "dropout": 0.0}
 model = make_model(name, S, hp)
 opt = torch.optim.Adam(model.parameters(), lr=3e-3)
 inter, nq, y, valid, _ = prepare(sub["q"][:, :T], sub["r"][:, :T], sub["length"], S)

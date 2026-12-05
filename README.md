@@ -48,7 +48,7 @@ python -m src.plots
 ```
 
 ## Results
-**Validation** results so far (37,577 predictions; the test set has not been scored).
+**Validation** results (37,577 predictions each). The test set has not been scored yet; it will be scored once, at the end.
 
 | model | accuracy | F1 | AUC | RMSE |
 |---|---|---|---|---|
@@ -56,9 +56,22 @@ python -m src.plots
 | Per-skill average | 0.665 | 0.791 | 0.625 | 0.463 |
 | BKT (pyBKT) | 0.709 | 0.800 | 0.713 | 0.441 |
 | Logistic regression (C=10) | 0.717 | 0.805 | 0.732 | 0.435 |
+| SAKT (dim 128, 8 heads, dropout 0.3) | 0.711 | 0.800 | 0.729 | 0.437 |
+| DKT (hidden 128, dropout 0.2) | 0.727 | 0.810 | 0.750 | 0.429 |
 
-Logistic regression beats BKT by 0.019 AUC (95% student-bootstrap interval 0.014 to 0.025).
-Every model is scored on every answer except each student's first. Baselines use the student's full
-earlier history; the deep models read overlapping windows of 200 answers (step 100), so after a
-student's first 200 answers they always have at least 100 earlier answers to read.
+Paired student-bootstrap 95% intervals on the AUC difference (validation): DKT minus logistic regression is
++0.018 (+0.014 to +0.022) and the gap is similar at every history length. Tuned SAKT minus logistic regression
+is -0.004 (-0.008 to +0.001): statistically even with logistic regression, and clearly below DKT (`python -m src.compare`).
 BKT note: 19 of the 109 fitted skills have a guess or slip rate above 0.5, a known BKT identifiability problem.
+
+### Hyperparameter tuning (validation only, one setting changed at a time)
+DKT: hidden size 32/64/128/256, dropout 0.1/0.2/0.3, learning rate 3e-4 to 1e-2. Validation AUC stayed between
+0.742 and 0.750; the default was best.
+SAKT: embedding size 32-256, heads 2/4/8, dropout 0.1/0.2/0.3, learning rate 3e-4 to 1e-2. Validation AUC stayed between
+0.720 and 0.728; combining the best settings gave 0.729.
+Plots: `results/figures/sweep_dkt.png`, `results/figures/sweep_sakt.png`; table: `results/sweeps.csv`.
+
+### Sanity checks
+Tests prove that changing an answer never changes the predictions for that answer or earlier ones (both deep models),
+that baseline features use only earlier answers, and that every answer is scored exactly once. Both deep models can
+memorise a 12-window sample (loss near zero), so the code is not broken.

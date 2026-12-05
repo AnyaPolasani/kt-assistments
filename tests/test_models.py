@@ -1,6 +1,6 @@
 import torch
 
-from src.models import DKT
+from src.models import DKT, SAKT
 from src.train import prepare
 
 
@@ -44,3 +44,27 @@ def test_padding_is_ignored():
     a = model(*prepare(q, r, L, S)[:2])
     b = model(*prepare(qp, rp, L, S)[:2])[:, :19]
     assert torch.allclose(a, b, atol=1e-6)
+
+
+def test_sakt_cannot_see_the_answer_it_predicts():
+    S = 6
+    torch.manual_seed(0)
+    model = SAKT(S, dim=16, heads=2, dropout=0.3).eval()
+    q, r, L = batch(S)
+    base = model(*prepare(q, r, L, S)[:2])
+    for t in (3, 10, 20):
+        r2 = r.clone(); r2[:, t] = 1 - r2[:, t]
+        out = model(*prepare(q, r2, L, S)[:2])
+        assert torch.allclose(base[:, :t], out[:, :t], atol=1e-6)     # earlier predictions unchanged
+        assert not torch.allclose(base[:, t:], out[:, t:])            # later ones do react
+
+
+def test_sakt_padding_is_ignored():
+    S = 6
+    torch.manual_seed(0)
+    model = SAKT(S, dim=16, heads=2).eval()
+    q, r, L = batch(S, B=2, T=20)
+    qp = torch.cat([q, torch.full((2, 10), -1)], 1); rp = torch.cat([r, torch.full((2, 10), -1)], 1)
+    a = model(*prepare(q, r, L, S)[:2])
+    b = model(*prepare(qp, rp, L, S)[:2])[:, :19]
+    assert torch.allclose(a, b, atol=1e-5)
