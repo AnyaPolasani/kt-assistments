@@ -1,6 +1,6 @@
 # Knowledge tracing on ASSISTments: do attention models beat simple baselines?
 
-**Status: in progress (final project for an ML club, presentation Dec 9).**
+Final project for an ML club (presentation Dec 9).
 
 ## Goal and hypothesis
 Predict whether a student answers their *next* question correctly from their answer history
@@ -45,24 +45,46 @@ python -m venv ktenv && source ktenv/bin/activate && pip install -r requirements
 python -m src.data
 python -m src.baselines   # fits on train, scores validation
 python -m src.plots
+python -m src.train --model dkt
+# SAKT settings used for the final model
+python -m src.train --model sakt --tag combined --dim 128 --heads 8 --dropout 0.3   # repeat if it pauses
+python -m src.final_eval --split test   # refuses if results.csv already has test rows
 ```
 
 ## Results
-**Validation** results (37,577 predictions each). The test set has not been scored yet; it will be scored once, at the end.
+**Test set** (545 students never used for fitting or tuning, 36,389 predictions). Scored once, after all model choices
+were fixed on validation.
 
 | model | accuracy | F1 | AUC | RMSE |
 |---|---|---|---|---|
-| Majority class | 0.658 | 0.794 | 0.500 | 0.474 |
-| Per-skill average | 0.665 | 0.791 | 0.625 | 0.463 |
-| BKT (pyBKT) | 0.709 | 0.800 | 0.713 | 0.441 |
-| Logistic regression (C=10) | 0.717 | 0.805 | 0.732 | 0.435 |
-| SAKT (dim 128, 8 heads, dropout 0.3) | 0.711 | 0.800 | 0.729 | 0.437 |
-| DKT (hidden 128, dropout 0.2) | 0.727 | 0.810 | 0.750 | 0.429 |
+| Majority class | 0.661 | 0.796 | 0.500 | 0.474 |
+| Per-skill average | 0.667 | 0.794 | 0.614 | 0.464 |
+| BKT (pyBKT) | 0.711 | 0.802 | 0.711 | 0.440 |
+| Logistic regression (C=10) | 0.721 | 0.808 | 0.733 | 0.433 |
+| SAKT (dim 128, 8 heads, dropout 0.3) | 0.714 | 0.801 | 0.728 | 0.436 |
+| DKT (hidden 128, dropout 0.2) | **0.727** | **0.811** | **0.747** | **0.428** |
 
-Paired student-bootstrap 95% intervals on the AUC difference (validation): DKT minus logistic regression is
-+0.018 (+0.014 to +0.022) and the gap is similar at every history length. Tuned SAKT minus logistic regression
-is -0.004 (-0.008 to +0.001): statistically even with logistic regression, and clearly below DKT (`python -m src.compare`).
-BKT note: 19 of the 109 fitted skills have a guess or slip rate above 0.5, a known BKT identifiability problem.
+### Was the hypothesis right? Mostly not.
+Differences in AUC with paired student-bootstrap 95% intervals:
+
+* SAKT minus BKT: +0.017 (+0.010 to +0.024). SAKT does beat BKT.
+* SAKT minus logistic regression: -0.005 (-0.012 to +0.001). No detectable difference.
+* DKT minus SAKT: +0.019 (+0.014 to +0.024). DKT is best, not "in between".
+* SAKT's advantage does **not** grow with longer histories. Against logistic regression it is flat or worse
+  (-0.019 at 51-100 previous answers); DKT's lead over logistic regression is about the same (+0.011 to +0.014)
+  at every history length.
+
+This is one dataset, one seed and a single-block SAKT, so it does not show that attention is worse in general.
+
+![AUC by history length](results/figures/history_test.png)
+![Confusion matrices](results/figures/confusion_test.png)
+
+All models are much better at spotting right answers than wrong ones: at a 0.5 threshold DKT catches 88% of correct
+answers but only 42% of wrong ones.
+
+**Validation** (used for all choices, 37,577 predictions): logistic regression 0.732, BKT 0.713, SAKT 0.729,
+DKT 0.750 AUC. BKT note: 19 of the 109 fitted skills have a guess or slip rate above 0.5, a known BKT
+identifiability problem.
 
 ### Hyperparameter tuning (validation only, one setting changed at a time)
 DKT: hidden size 32/64/128/256, dropout 0.1/0.2/0.3, learning rate 3e-4 to 1e-2. Validation AUC stayed between
@@ -75,3 +97,13 @@ Plots: `results/figures/sweep_dkt.png`, `results/figures/sweep_sakt.png`; table:
 Tests prove that changing an answer never changes the predictions for that answer or earlier ones (both deep models),
 that baseline features use only earlier answers, and that every answer is scored exactly once. Both deep models can
 memorise a 12-window sample (loss near zero), so the code is not broken.
+
+Label-shuffle check (`python -m src.shuffle_check`): DKT trained for 3 epochs on shuffled training answers scores
+0.52 validation AUC, close to chance (0.5), compared with 0.75 on real answers.
+
+## Demo
+```
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
+

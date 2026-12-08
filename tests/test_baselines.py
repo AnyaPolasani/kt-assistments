@@ -32,3 +32,10 @@ def test_only_a_students_first_answer_is_not_scored():
     df = pd.DataFrame({"pos": np.arange(450)})
     m = scored_mask(df)
     assert not m[0] and m.sum() == 449
+
+
+def test_bkt_survives_degenerate_parameters():
+    # L=1, slip=0, guess=0 -> P(correct)=1 exactly; a wrong answer used to divide by zero
+    params = {0: (1.0, 0.1, 0.0, 0.0, 0.0), 1: (0.0, 0.1, 0.0, 0.0, 0.0)}
+    out = bkt_forward(frame([0, 1, 0, 1]), params, 0.5)
+    assert np.isfinite(out).all() and ((out >= 0) & (out <= 1)).all()

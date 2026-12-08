@@ -1,0 +1,659 @@
+{
+ "n_skills": 111,
+ "skills": [
+  {
+   "index": 0,
+   "name": "Box and Whisker",
+   "train_answers": 2749,
+   "train_correct_rate": 0.7497
+  },
+  {
+   "index": 1,
+   "name": "Skill 10",
+   "train_answers": 5083,
+   "train_correct_rate": 0.736
+  },
+  {
+   "index": 2,
+   "name": "Skill 101",
+   "train_answers": 900,
+   "train_correct_rate": 0.6422
+  },
+  {
+   "index": 3,
+   "name": "Skill 104",
+   "train_answers": 9,
+   "train_correct_rate": 0.1111
+  },
+  {
+   "index": 4,
+   "name": "Skill 105",
+   "train_answers": 221,
+   "train_correct_rate": 0.8733
+  },
+  {
+   "index": 5,
+   "name": "Venn Diagram",
+   "train_answers": 3985,
+   "train_correct_rate": 0.7089
+  },
+  {
+   "index": 6,
+   "name": "D.4.8-understanding-concept-of-probabilities",
+   "train_answers": 323,
+   "train_correct_rate": 0.8452
+  },
+  {
+   "index": 7,
+   "name": "Mean",
+   "train_answers": 528,
+   "train_correct_rate": 0.4356
+  },
+  {
+   "index": 8,
+   "name": "Median",
+   "train_answers": 1053,
+   "train_correct_rate": 0.4957
+  },
+  {
+   "index": 9,
+   "name": "Range",
+   "train_answers": 534,
+   "train_correct_rate": 0.6948
+  },
+  {
+   "index": 10,
+   "name": "Counting Methods",
+   "train_answers": 3221,
+   "train_correct_rate": 0.5135
+  },
+  {
+   "index": 11,
+   "name": "Absolute Value",
+   "train_answers": 147,
+   "train_correct_rate": 0.5714
+  },
+  {
+   "index": 12,
+   "name": "Algebraic Simplification",
+   "train_answers": 71,
+   "train_correct_rate": 0.3803
+  },
+  {
+   "index": 13,
+   "name": "Algebraic Solving",
+   "train_answers": 279,
+   "train_correct_rate": 0.3692
+  },
+  {
+   "index": 14,
+   "name": "Probability of Two Distinct Events",
+   "train_answers": 2365,
+   "train_correct_rate": 0.5611
+  },
+  {
+   "index": 15,
+   "name": "Skill 173",
+   "train_answers": 49,
+   "train_correct_rate": 0.8367
+  },
+  {
+   "index": 16,
+   "name": "Probability of a Single Event",
+   "train_answers": 4267,
+   "train_correct_rate": 0.7535
+  },
+  {
+   "index": 17,
+   "name": "Skill 2",
+   "train_answers": 4333,
+   "train_correct_rate": 0.5193
+  },
+  {
+   "index": 18,
+   "name": "Percent Discount",
+   "train_answers": 34,
+   "train_correct_rate": 0.2647
+  },
+  {
+   "index": 19,
+   "name": "Percents",
+   "train_answers": 89,
+   "train_correct_rate": 0.3146
+  },
+  {
+   "index": 20,
+   "name": "Interior Angles Figures with More than 3 Sides",
+   "train_answers": 650,
+   "train_correct_rate": 0.6185
+  },
+  {
+   "index": 21,
+   "name": "Rate",
+   "train_answers": 74,
+   "train_correct_rate": 0.4189
+  },
+  {
+   "index": 22,
+   "name": "Interior Angles Triangle",
+   "train_answers": 116,
+   "train_correct_rate": 0.7672
+  },
+  {
+   "index": 23,
+   "name": "Congruence",
+   "train_answers": 404,
+   "train_correct_rate": 0.901
+  },
+  {
+   "index": 24,
+   "name": "Complementary and Supplementary Angles",
+   "train_answers": 986,
+   "train_correct_rate": 0.6795
+  },
+  {
+   "index": 25,
+   "name": "Angles on Parallel Lines Cut by a Transversal",
+   "train_answers": 185,
+   "train_correct_rate": 0.8162
+  },
+  {
+   "index": 26,
+   "name": "Pythagorean Theorem",
+   "train_answers": 4678,
+   "train_correct_rate": 0.6221
+  },
+  {
+   "index": 27,
+   "name": "Multiplication and Division Positive Decimals",
+   "train_answers": 1411,
+   "train_correct_rate": 0.7789
+  },
+  {
+   "index": 28,
+   "name": "Addition and Subtraction Integers",
+   "train_answers": 9157,
+   "train_correct_rate": 0.5898
+  },
+  {
+   "index": 29,
+   "name": "Addition and Subtraction Positive Decimals",
+   "train_answers": 3100,
+   "train_correct_rate": 0.5971
+  },
+  {
+   "index": 30,
+   "name": "Multiplication and Division Integers",
+   "train_answers": 4921,
+   "train_correct_rate": 0.785
+  },
+  {
+   "index": 31,
+   "name": "Addition and Subtraction Fractions",
+   "train_answers": 7958,
+   "train_correct_rate": 0.6807
+  },
+  {
+   "index": 32,
+   "name": "Reflection",
+   "train_answers": 312,
+   "train_correct_rate": 0.375
+  },
+  {
+   "index": 33,
+   "name": "Rotations",
+   "train_answers": 305,
+   "train_correct_rate": 0.1279
+  },
+  {
+   "index": 34,
+   "name": "Translations",
+   "train_answers": 332,
+   "train_correct_rate": 0.4849
+  },
+  {
+   "index": 35,
+   "name": "Area Irregular Figure",
+   "train_answers": 530,
+   "train_correct_rate": 0.5717
+  },
+  {
+   "index": 36,
+   "name": "Area Parallelogram",
+   "train_answers": 79,
+   "train_correct_rate": 0.9114
+  },
+  {
+   "index": 37,
+   "name": "Area Rectangle",
+   "train_answers": 340,
+   "train_correct_rate": 0.8647
+  },
+  {
+   "index": 38,
+   "name": "Area Trapezoid",
+   "train_answers": 659,
+   "train_correct_rate": 0.5751
+  },
+  {
+   "index": 39,
+   "name": "Area Triangle",
+   "train_answers": 202,
+   "train_correct_rate": 0.8614
+  },
+  {
+   "index": 40,
+   "name": "Surface Area Cylinder",
+   "train_answers": 354,
+   "train_correct_rate": 0.3305
+  },
+  {
+   "index": 41,
+   "name": "Surface Area Rectangular Prism",
+   "train_answers": 1055,
+   "train_correct_rate": 0.5611
+  },
+  {
+   "index": 42,
+   "name": "Volume Cylinder",
+   "train_answers": 893,
+   "train_correct_rate": 0.5532
+  },
+  {
+   "index": 43,
+   "name": "Volume Rectangular Prism",
+   "train_answers": 641,
+   "train_correct_rate": 0.8253
+  },
+  {
+   "index": 44,
+   "name": "Volume Sphere",
+   "train_answers": 535,
+   "train_correct_rate": 0.6
+  },
+  {
+   "index": 45,
+   "name": "Order of Operations +,-,/,* () positive reals",
+   "train_answers": 1611,
+   "train_correct_rate": 0.6319
+  },
+  {
+   "index": 46,
+   "name": "Order of Operations All",
+   "train_answers": 2386,
+   "train_correct_rate": 0.6106
+  },
+  {
+   "index": 47,
+   "name": "Equation Solving Two or Fewer Steps",
+   "train_answers": 12342,
+   "train_correct_rate": 0.6487
+  },
+  {
+   "index": 48,
+   "name": "Equation Solving More Than Two Steps",
+   "train_answers": 3303,
+   "train_correct_rate": 0.6412
+  },
+  {
+   "index": 49,
+   "name": "Angles - Obtuse, Acute, and Right",
+   "train_answers": 203,
+   "train_correct_rate": 0.5862
+  },
+  {
+   "index": 50,
+   "name": "Greatest Common Factor",
+   "train_answers": 173,
+   "train_correct_rate": 0.7457
+  },
+  {
+   "index": 51,
+   "name": "Nets of 3D Figures",
+   "train_answers": 198,
+   "train_correct_rate": 0.9394
+  },
+  {
+   "index": 52,
+   "name": "Write Linear Equation from Ordered Pairs",
+   "train_answers": 728,
+   "train_correct_rate": 0.5288
+  },
+  {
+   "index": 53,
+   "name": "Write Linear Equation from Situation",
+   "train_answers": 605,
+   "train_correct_rate": 0.9008
+  },
+  {
+   "index": 54,
+   "name": "Recognize Linear Pattern",
+   "train_answers": 14,
+   "train_correct_rate": 0.7143
+  },
+  {
+   "index": 55,
+   "name": "Write Linear Equation from Graph",
+   "train_answers": 1381,
+   "train_correct_rate": 0.4127
+  },
+  {
+   "index": 57,
+   "name": "Finding Slope From Equation",
+   "train_answers": 61,
+   "train_correct_rate": 0.8197
+  },
+  {
+   "index": 59,
+   "name": "Unit Conversion Within a System",
+   "train_answers": 985,
+   "train_correct_rate": 0.5503
+  },
+  {
+   "index": 60,
+   "name": "Distributive Property",
+   "train_answers": 4,
+   "train_correct_rate": 0.75
+  },
+  {
+   "index": 61,
+   "name": "Midpoint",
+   "train_answers": 16,
+   "train_correct_rate": 0.625
+  },
+  {
+   "index": 62,
+   "name": "Polynomial Factors",
+   "train_answers": 100,
+   "train_correct_rate": 0.51
+  },
+  {
+   "index": 63,
+   "name": "Recognize Quadratic Pattern",
+   "train_answers": 4,
+   "train_correct_rate": 0.75
+  },
+  {
+   "index": 64,
+   "name": "Skill 35",
+   "train_answers": 783,
+   "train_correct_rate": 0.5556
+  },
+  {
+   "index": 65,
+   "name": "Solving Systems of Linear Equations",
+   "train_answers": 146,
+   "train_correct_rate": 0.2192
+  },
+  {
+   "index": 66,
+   "name": "Quadratic Formula to Solve Quadratic Equation",
+   "train_answers": 1,
+   "train_correct_rate": 0.0
+  },
+  {
+   "index": 67,
+   "name": "Parts of a Polyomial, Terms, Coefficient, Monomial, Exponent, Variable",
+   "train_answers": 55,
+   "train_correct_rate": 0.6727
+  },
+  {
+   "index": 68,
+   "name": "Interpreting Coordinate Graphs",
+   "train_answers": 24,
+   "train_correct_rate": 0.5833
+  },
+  {
+   "index": 69,
+   "name": "Skill 367",
+   "train_answers": 76,
+   "train_correct_rate": 0.4868
+  },
+  {
+   "index": 70,
+   "name": "Solving for a variable",
+   "train_answers": 1314,
+   "train_correct_rate": 0.6126
+  },
+  {
+   "index": 71,
+   "name": "Simplifying Expressions positive exponents",
+   "train_answers": 31,
+   "train_correct_rate": 0.7097
+  },
+  {
+   "index": 72,
+   "name": "Solving Systems of Linear Equations by Graphing",
+   "train_answers": 214,
+   "train_correct_rate": 0.6495
+  },
+  {
+   "index": 73,
+   "name": "Area Circle",
+   "train_answers": 824,
+   "train_correct_rate": 0.6905
+  },
+  {
+   "index": 74,
+   "name": "Histogram as Table or Graph",
+   "train_answers": 1300,
+   "train_correct_rate": 0.7131
+  },
+  {
+   "index": 75,
+   "name": "Circumference",
+   "train_answers": 1252,
+   "train_correct_rate": 0.6853
+  },
+  {
+   "index": 76,
+   "name": "Perimeter of a Polygon",
+   "train_answers": 410,
+   "train_correct_rate": 0.6683
+  },
+  {
+   "index": 77,
+   "name": "Reading a Ruler or Scale",
+   "train_answers": 3,
+   "train_correct_rate": 0.0
+  },
+  {
+   "index": 78,
+   "name": "Calculations with Similar Figures",
+   "train_answers": 3153,
+   "train_correct_rate": 0.7253
+  },
+  {
+   "index": 79,
+   "name": "Conversion of Fraction Decimals Percents",
+   "train_answers": 13236,
+   "train_correct_rate": 0.6451
+  },
+  {
+   "index": 80,
+   "name": "Skill 48",
+   "train_answers": 10,
+   "train_correct_rate": 0.7
+  },
+  {
+   "index": 81,
+   "name": "Ordering Positive Decimals",
+   "train_answers": 5163,
+   "train_correct_rate": 0.7457
+  },
+  {
+   "index": 82,
+   "name": "Skill 5",
+   "train_answers": 1261,
+   "train_correct_rate": 0.6011
+  },
+  {
+   "index": 83,
+   "name": "Ordering Fractions",
+   "train_answers": 4425,
+   "train_correct_rate": 0.8032
+  },
+  {
+   "index": 84,
+   "name": "Ordering Integers",
+   "train_answers": 2483,
+   "train_correct_rate": 0.7946
+  },
+  {
+   "index": 85,
+   "name": "Rounding",
+   "train_answers": 693,
+   "train_correct_rate": 0.7027
+  },
+  {
+   "index": 86,
+   "name": "Addition Whole Numbers",
+   "train_answers": 2698,
+   "train_correct_rate": 0.788
+  },
+  {
+   "index": 87,
+   "name": "Division Fractions",
+   "train_answers": 2803,
+   "train_correct_rate": 0.6836
+  },
+  {
+   "index": 88,
+   "name": "Skill 63",
+   "train_answers": 1138,
+   "train_correct_rate": 0.804
+  },
+  {
+   "index": 89,
+   "name": "Least Common Multiple",
+   "train_answers": 2355,
+   "train_correct_rate": 0.6501
+  },
+  {
+   "index": 90,
+   "name": "Multiplication Fractions",
+   "train_answers": 3855,
+   "train_correct_rate": 0.6612
+  },
+  {
+   "index": 91,
+   "name": "Percent Of",
+   "train_answers": 2884,
+   "train_correct_rate": 0.604
+  },
+  {
+   "index": 92,
+   "name": "Skill 74",
+   "train_answers": 4064,
+   "train_correct_rate": 0.7114
+  },
+  {
+   "index": 93,
+   "name": "Square Root",
+   "train_answers": 1836,
+   "train_correct_rate": 0.8137
+  },
+  {
+   "index": 94,
+   "name": "Skill 76",
+   "train_answers": 2272,
+   "train_correct_rate": 0.368
+  },
+  {
+   "index": 95,
+   "name": "Finding Percents",
+   "train_answers": 4343,
+   "train_correct_rate": 0.5777
+  },
+  {
+   "index": 96,
+   "name": "Proportion",
+   "train_answers": 5732,
+   "train_correct_rate": 0.6481
+  },
+  {
+   "index": 97,
+   "name": "Scatter Plot",
+   "train_answers": 1278,
+   "train_correct_rate": 0.8701
+  },
+  {
+   "index": 98,
+   "name": "Scale Factor",
+   "train_answers": 190,
+   "train_correct_rate": 0.6474
+  },
+  {
+   "index": 99,
+   "name": "Unit Rate",
+   "train_answers": 2262,
+   "train_correct_rate": 0.4553
+  },
+  {
+   "index": 100,
+   "name": "Scientific Notation",
+   "train_answers": 1365,
+   "train_correct_rate": 0.7604
+  },
+  {
+   "index": 101,
+   "name": "Divisibility Rules",
+   "train_answers": 2070,
+   "train_correct_rate": 0.6232
+  },
+  {
+   "index": 102,
+   "name": "Prime Number",
+   "train_answers": 401,
+   "train_correct_rate": 0.7781
+  },
+  {
+   "index": 103,
+   "name": "Absolute Value",
+   "train_answers": 2108,
+   "train_correct_rate": 0.8344
+  },
+  {
+   "index": 104,
+   "name": "Exponents",
+   "train_answers": 2200,
+   "train_correct_rate": 0.7577
+  },
+  {
+   "index": 105,
+   "name": "Skill 9",
+   "train_answers": 2702,
+   "train_correct_rate": 0.6836
+  },
+  {
+   "index": 106,
+   "name": "Skill 91",
+   "train_answers": 462,
+   "train_correct_rate": 0.6494
+  },
+  {
+   "index": 107,
+   "name": "Pattern Finding",
+   "train_answers": 1184,
+   "train_correct_rate": 0.5118
+  },
+  {
+   "index": 108,
+   "name": "Skill 94",
+   "train_answers": 1114,
+   "train_correct_rate": 0.6131
+  },
+  {
+   "index": 109,
+   "name": "Skill 96",
+   "train_answers": 596,
+   "train_correct_rate": 0.6309
+  },
+  {
+   "index": 110,
+   "name": "Skill 97",
+   "train_answers": 98,
+   "train_correct_rate": 0.398
+  }
+ ]
+}

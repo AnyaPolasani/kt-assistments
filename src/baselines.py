@@ -93,7 +93,10 @@ def bkt_forward(df, params, fallback):
         for i in idx:
             p = L * (1 - S) + (1 - L) * G
             out[i] = p
-            post = L * (1 - S) / p if y[i] else L * S / (1 - p)
+            # Guard against degenerate fitted parameters (p exactly 0 or 1). Then the numerator is
+            # also 0, so the posterior is 0 and clipping the denominator changes nothing otherwise.
+            pc = min(max(p, 1e-9), 1 - 1e-9)
+            post = min(max(L * (1 - S) / pc if y[i] else L * S / (1 - pc), 0.0), 1.0)
             L = post * (1 - F) + (1 - post) * T
     return out
 
