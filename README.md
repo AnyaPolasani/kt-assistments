@@ -101,6 +101,33 @@ memorise a 12-window sample (loss near zero), so the code is not broken.
 Label-shuffle check (`python -m src.shuffle_check`): DKT trained for 3 epochs on shuffled training answers scores
 0.52 validation AUC, close to chance (0.5), compared with 0.75 on real answers.
 
+## Conclusions
+**What we found.** On unseen students, DKT (LSTM) was the best model (AUC 0.747), 0.014 above logistic regression
+(CI +0.009 to +0.019). Tuned SAKT (attention) beat BKT but was statistically even with logistic regression, and DKT
+beat SAKT by 0.019. The hypothesis (SAKT best, especially on long histories) was not supported. Hyperparameter tuning
+barely mattered (DKT validation AUC 0.742-0.750, SAKT 0.720-0.729): the gaps between model families are larger than
+the gaps between settings.
+
+**Challenges.** The raw data had string composite skill ids and 18% missing skills; one student's long history had to
+be split into overlapping windows without scoring any answer twice or leaking the future; the BKT forward pass divided
+by zero on a degenerate fitted skill (fixed with a clipped denominator and a test); the CPU-only laptop forced
+resumable training; and with a tight deadline the test set had to be scored exactly once (enforced in code).
+
+**What we learned.** A strong, leak-free logistic regression is hard to beat by much; every gain must be checked with
+paired confidence intervals, not just a higher number; and causality and shuffled-label checks catch bugs that a good
+score hides.
+
+**Limitations.** One dataset, one seed, one attention block, scaffolding questions excluded, only the first skill tag per
+question kept. Models are good at spotting right answers (88% recall) but weak on wrong ones (42%). Predictions are
+correlations from past answers, not proof of what a student knows.
+
+**Future work.** Several seeds; deeper or pre-norm SAKT, AKT or other attention variants; use question text and
+difficulty; calibration of probabilities; test on ASSISTments 2012 or EdNet.
+
+**Real-world use.** Predicting a student's chance of getting the next item right can drive adaptive practice (pick
+questions at the right difficulty), flag students who may need help, and tell teachers which skills are weak. Because it
+affects students, it should support a teacher, not grade or label a student on its own.
+
 ## Demo
 ```
 pip install -r app/requirements.txt
